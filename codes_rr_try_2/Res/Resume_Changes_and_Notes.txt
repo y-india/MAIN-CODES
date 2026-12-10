@@ -1,0 +1,14 @@
+Tailored for: Business Analyst Intern, TalentConnect
+
+PROFILE AND HEADLINE
+Original: “Class 11 Student | Python & Machine Learning Developer | Data Analyst | Streamlit Developer”
+Changed to: “Business Analyst Intern Candidate | Data Analysis | Market Research”. Updated education to Class XII, Commerce with Mathematics (in progress).
+
+EXPERIENCE AND KEYWORDS
+Added a “Business Research & Analysis Experience” section covering your stated experience. Key terms added include market research, competitor analysis, business trends, improvement opportunities, analytical findings, recommendations, and team collaboration. It is labelled project-based experience because no employer or project details were provided.
+
+SKILLS
+Moved business-relevant skills forward: SQL, Python, Pandas, statistics, exploratory data analysis (EDA), data cleaning, data visualization, and dashboard development. Added keywords such as trend identification and opportunity assessment. Corrected “Jupiter Notebook” to “Jupyter Notebook”.
+
+PROJECTS AND CONTENT
+Moved Customer Churn Prediction, Crop Predictor, and Road Accident Severity Prediction higher because their analysis and decision-support use cases are most relevant. Reworded their descriptions to emphasize analysis, trends, risk, and decisions. Kept the other two technical projects, achievements, and portfolio links. Removed the separate Services section and reduced repeated content.
