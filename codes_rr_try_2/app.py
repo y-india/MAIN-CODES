@@ -48,11 +48,13 @@ except ImportError:
 
 APP_TITLE = "ResumeRefresh"
 
-# Keep these paths the same as the original application. Update them if the
-# files are stored in a different folder or on a different computer.
-CURRENT_RESUME_PDF_PATH = r"codes_rr_try_2\Res\YUVRAJ_RESUME.pdf"
-UPDATED_RESUME_PDF_PATH = r"codes_rr_try_2\Res\Yuvraj_Rana_Business_Analyst_Resume.pdf"
-WHAT_CHANGED_TEXT_PATH = r"codes_rr_try_2\Res\the_text_file.txt"
+# Resource files are stored in the Res folder beside this app.py file.
+# Relative paths are resolved from this file, not from the terminal's
+# working directory, so the app also works when launched from VS Code.
+APP_DIR = Path(__file__).resolve().parent
+CURRENT_RESUME_PDF_PATH = r"D:\Github_Connected\MAIN-CODES\codes_rr_try_2\Res\YUVRAJ_RESUME.pdf"
+UPDATED_RESUME_PDF_PATH = r"D:\Github_Connected\MAIN-CODES\codes_rr_try_2\Res\Yuvraj_Rana_Business_Analyst_Resume.pdf"
+WHAT_CHANGED_TEXT_PATH = r"D:\Github_Connected\MAIN-CODES\codes_rr_try_2\Res\the_text_file.txt"
 
 # Original application palette.
 BG = "#080D16"
@@ -128,6 +130,7 @@ QScrollArea {{ border: none; background: #FFFFFF; }}
 QAbstractScrollArea::viewport {{ background: #FFFFFF; }}
 QWidget#pageHost {{
     background: #FFFFFF;
+    color: #111111;
     border: 1px solid #17202D;
 }}
 QScrollBar:vertical {{
@@ -354,7 +357,7 @@ class ResumeRefreshApp(QMainWindow):
             self._transition_timer = None
         self._new_page_host()
 
-    def add_heading(self, title: str, subtitle: str, light_background: bool = False) -> None:
+    def add_heading(self, title: str, subtitle: str, light_background: bool = True) -> None:
         title_label = QLabel(title)
         title_label.setObjectName("pageTitle")
         title_label.setWordWrap(True)
@@ -478,7 +481,11 @@ class ResumeRefreshApp(QMainWindow):
     def show_signin(self) -> None:
         self.set_compact_mode()
         self.clear_page()
-        self.add_heading("Sign in to continue", "Enter your details to set up your ResumeRefresh profile.")
+        self.add_heading(
+            "Sign in to continue",
+            "Enter your details to set up your ResumeRefresh profile.",
+            light_background=True,
+        )
         card, layout = self.make_card(22)
         layout.addWidget(self.field_label("Name"))
         name_entry = self.make_entry()
@@ -535,6 +542,7 @@ class ResumeRefreshApp(QMainWindow):
         self.add_heading(
             "Build your History",
             "Add the details that will help us present your experience clearly and consistently.",
+            light_background=True,
         )
         card, layout = self.make_card(19)
         layout.addWidget(self.field_label("Upload current resume"))
@@ -625,6 +633,7 @@ class ResumeRefreshApp(QMainWindow):
         self.add_heading(
             "Application details",
             "Add the job description and resume information associated with this comparison.",
+            light_background=True,
         )
         card, layout = self.make_card(19)
         layout.addWidget(self.field_label("Job description"))
@@ -689,22 +698,32 @@ class ResumeRefreshApp(QMainWindow):
         self.show_results()
 
     @staticmethod
-    def _configured_pdf_path(raw_path: str) -> Path | None:
+    def _resolve_resource_path(raw_path: str) -> Path | None:
+        """Resolve absolute paths as-is and relative paths from the app folder."""
         value = str(raw_path or "").strip()
         if not value:
             return None
-        return Path(value).expanduser()
+        path = Path(value).expanduser()
+        if not path.is_absolute():
+            path = APP_DIR / path
+        return path
+
+    @staticmethod
+    def _configured_pdf_path(raw_path: str) -> Path | None:
+        return ResumeRefreshApp._resolve_resource_path(raw_path)
 
     @staticmethod
     def _read_change_summary() -> str:
-        value = str(WHAT_CHANGED_TEXT_PATH or "").strip()
-        if not value:
+        summary_path = ResumeRefreshApp._resolve_resource_path(WHAT_CHANGED_TEXT_PATH)
+        if summary_path is None:
             return "Set WHAT_CHANGED_TEXT_PATH near the top of app.py to display your change summary here."
-        summary_path = Path(value).expanduser()
         try:
             return summary_path.read_text(encoding="utf-8-sig").strip()
         except FileNotFoundError:
-            return "The change-summary text file could not be found. Check WHAT_CHANGED_TEXT_PATH in app.py."
+            return (
+                "The change-summary text file could not be found: "
+                f"{summary_path}. Check that it exists in the app's Res folder."
+            )
         except OSError as exc:
             return f"The change-summary text file could not be read: {exc}"
 

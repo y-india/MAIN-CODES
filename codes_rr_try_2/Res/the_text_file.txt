@@ -1,7 +1,16 @@
-this 
-will 
-me 
-shown 
-in 
-text 
-file.
+PROFILE AND HEADLINE
+- Updated headline to: “Business Analyst Intern Candidate | Data Analysis | Market Research”.
+- Updated education to Class XII, Commerce with Mathematics (in progress).
+EXPERIENCE AND KEYWORDS
+- Added a Business Research & Analysis Experience section based on existing experience.
+- Incorporated keywords such as market research, competitor analysis, business trends, opportunity identification, recommendations, and team collaboration.
+- Clearly labelled the experience as project-based.
+SKILLS
+- Prioritized business-relevant technical skills: SQL, Python, Pandas, Statistics, EDA, Data Cleaning, Data Visualization, and Dashboard Development.
+- Added skills related to trend identification and opportunity assessment.
+- Corrected “Jupiter Notebook” to “Jupyter Notebook”.
+PROJECTS AND CONTENT
+- Prioritized Customer Churn Prediction, Crop Predictor, and Road Accident Severity Prediction.
+- Reframed project descriptions to highlight analytical insights, risk identification, and decision-making.
+- Retained other technical projects, achievements, and portfolio links.
+- Removed the separate Services section and reduced repetitive content.

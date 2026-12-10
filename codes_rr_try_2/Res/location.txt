@@ -1,0 +1,3 @@
+CURRENT_RESUME_PDF_PATH = r"codes_rr_try_2\Res\YUVRAJ_RESUME.pdf"
+UPDATED_RESUME_PDF_PATH = r"codes_rr_try_2\Res\Yuvraj_Rana_Business_Analyst_Resume.pdf"
+WHAT_CHANGED_TEXT_PATH = r"codes_rr_try_2\Res\the_text_file.txt"
