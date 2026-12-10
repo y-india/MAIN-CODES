@@ -1,8 +1,8 @@
 """ResumeRefresh: compact always-on-top desktop application.
 
 The application keeps the original ResumeRefresh workflow and file-handling
-behavior, but uses a compact floating PySide6 window. It expands only on the
-resume-comparison screen.
+behavior, uses a compact floating PySide6 window, and expands only on the
+resume-comparison screen. The comparison workspace is white with dark headings.
 """
 
 from __future__ import annotations
@@ -50,9 +50,9 @@ APP_TITLE = "ResumeRefresh"
 
 # Keep these paths the same as the original application. Update them if the
 # files are stored in a different folder or on a different computer.
-CURRENT_RESUME_PDF_PATH = r"G:\My Drive\IDEAS\resume_tailor_india\try2\resumerefresh_app\Res\YUVRAJ_RESUME.pdf"
-UPDATED_RESUME_PDF_PATH = r"G:\My Drive\IDEAS\resume_tailor_india\try2\resumerefresh_app\Res\Yuvraj_Rana_Business_Analyst_Resume.pdf"
-WHAT_CHANGED_TEXT_PATH = r"G:\My Drive\IDEAS\resume_tailor_india\try2\resumerefresh_app\Res\Resume_Changes_and_Notes.txt"
+CURRENT_RESUME_PDF_PATH = r"codes_rr_try_2\Res\YUVRAJ_RESUME.pdf"
+UPDATED_RESUME_PDF_PATH = r"codes_rr_try_2\Res\Yuvraj_Rana_Business_Analyst_Resume.pdf"
+WHAT_CHANGED_TEXT_PATH = r"codes_rr_try_2\Res\the_text_file.txt"
 
 # Original application palette.
 BG = "#080D16"
@@ -114,8 +114,8 @@ QPushButton#pinButton {{
     padding: 5px 9px; font-size: 8pt;
 }}
 QFrame#card {{ background: {SURFACE}; border: 1px solid {BORDER}; border-radius: 12px; }}
-QLabel#pageTitle {{ font-size: 19pt; font-weight: 700; color: {INK}; }}
-QLabel#pageSubtitle {{ font-size: 9pt; color: {MUTED}; }}
+QLabel#pageTitle {{ font-size: 19pt; font-weight: 700; color: #101828; }}
+QLabel#pageSubtitle {{ font-size: 9pt; color: #344054; }}
 QLabel#fieldLabel {{ font-size: 9pt; font-weight: 700; color: {INK}; }}
 QLabel#hintLabel {{ font-size: 8pt; color: {MUTED}; }}
 QLineEdit, QTextEdit {{
@@ -124,7 +124,12 @@ QLineEdit, QTextEdit {{
 }}
 QLineEdit:focus, QTextEdit:focus {{ border: 1px solid {ACCENT_HOVER}; }}
 QTextEdit {{ font-size: 9pt; }}
-QScrollArea {{ border: none; background: {BG}; }}
+QScrollArea {{ border: none; background: #FFFFFF; }}
+QAbstractScrollArea::viewport {{ background: #FFFFFF; }}
+QWidget#pageHost {{
+    background: #FFFFFF;
+    border: 1px solid #17202D;
+}}
 QScrollBar:vertical {{
     background: {BG}; width: 9px; margin: 0; border: none;
 }}
@@ -169,8 +174,8 @@ def extract_text_from_file(file_path: str | Path) -> str:
 class ResumeRefreshApp(QMainWindow):
     """Compact floating UI that expands for the PDF comparison screen."""
 
-    COMPACT_SIZE = QSize(490, 670)
-    COMPARISON_SIZE = QSize(1200, 850)
+    COMPACT_SIZE = QSize(450, 620)
+    COMPARISON_SIZE = QSize(1080, 780)
 
     def __init__(self) -> None:
         super().__init__()
@@ -180,7 +185,7 @@ class ResumeRefreshApp(QMainWindow):
             | Qt.WindowType.FramelessWindowHint
             | Qt.WindowType.WindowStaysOnTopHint
         )
-        self.setMinimumSize(420, 560)
+        self.setMinimumSize(390, 520)
         self.resize(self.COMPACT_SIZE)
         self.setStyleSheet(APP_STYLE)
 
@@ -268,6 +273,7 @@ class ResumeRefreshApp(QMainWindow):
         if old is not None:
             old.deleteLater()
         self.page_host = QWidget()
+        self.page_host.setObjectName("pageHost")
         self.page_layout = QVBoxLayout(self.page_host)
         self.page_layout.setContentsMargins(22, 20, 22, 24)
         self.page_layout.setSpacing(14)
@@ -308,8 +314,8 @@ class ResumeRefreshApp(QMainWindow):
         self.move(x, y)
 
     def set_compact_mode(self) -> None:
-        self.setMinimumSize(420, 560)
-        self.setMaximumSize(650, 900)
+        self.setMinimumSize(390, 520)
+        self.setMaximumSize(600, 820)
         self.resize(self.COMPACT_SIZE)
         self.position_compact_window()
 
@@ -317,13 +323,13 @@ class ResumeRefreshApp(QMainWindow):
         screen = QApplication.primaryScreen()
         available = screen.availableGeometry() if screen else None
         if available:
-            width = min(self.COMPARISON_SIZE.width(), max(900, available.width() - 40))
-            height = min(self.COMPARISON_SIZE.height(), max(650, available.height() - 40))
-            self.setMinimumSize(min(900, width), min(650, height))
+            width = min(self.COMPARISON_SIZE.width(), max(860, available.width() - 40))
+            height = min(self.COMPARISON_SIZE.height(), max(620, available.height() - 40))
+            self.setMinimumSize(min(860, width), min(620, height))
             self.setMaximumSize(16777215, 16777215)
             self.resize(width, height)
         else:
-            self.setMinimumSize(900, 650)
+            self.setMinimumSize(860, 620)
             self.setMaximumSize(16777215, 16777215)
             self.resize(self.COMPARISON_SIZE)
         self.center_window()
@@ -348,13 +354,33 @@ class ResumeRefreshApp(QMainWindow):
             self._transition_timer = None
         self._new_page_host()
 
-    def add_heading(self, title: str, subtitle: str) -> None:
+    def add_heading(self, title: str, subtitle: str, light_background: bool = False) -> None:
         title_label = QLabel(title)
         title_label.setObjectName("pageTitle")
         title_label.setWordWrap(True)
         subtitle_label = QLabel(subtitle)
         subtitle_label.setObjectName("pageSubtitle")
         subtitle_label.setWordWrap(True)
+
+        # Set foreground colors directly. This avoids Qt stylesheet inheritance
+        # leaving pale text on the white comparison workspace.
+        if light_background:
+            title_label.setStyleSheet(
+                "color: #111111; background: transparent; "
+                "font-size: 19pt; font-weight: 700;"
+            )
+            subtitle_label.setStyleSheet(
+                "color: #333333; background: transparent; font-size: 9pt;"
+            )
+        else:
+            title_label.setStyleSheet(
+                f"color: {INK}; background: transparent; "
+                "font-size: 19pt; font-weight: 700;"
+            )
+            subtitle_label.setStyleSheet(
+                f"color: {MUTED}; background: transparent; font-size: 9pt;"
+            )
+
         self.page_layout.addWidget(title_label)
         self.page_layout.addWidget(subtitle_label)
 
@@ -742,8 +768,8 @@ class ResumeRefreshApp(QMainWindow):
                     page_label.setStyleSheet("background: white; border: 1px solid #315F96;")
                     page_label.setPixmap(
                         page_pixmap.scaled(
-                            490,
-                            650,
+                            440,
+                            590,
                             Qt.AspectRatioMode.KeepAspectRatio,
                             Qt.TransformationMode.SmoothTransformation,
                         )
@@ -757,7 +783,7 @@ class ResumeRefreshApp(QMainWindow):
                 page_scroll = QScrollArea()
                 page_scroll.setWidgetResizable(True)
                 page_scroll.setWidget(pages_host)
-                page_scroll.setMinimumHeight(430)
+                page_scroll.setMinimumHeight(380)
                 page_scroll.setStyleSheet(f"background: {PREVIEW_BG}; border: 1px solid {BORDER}; border-radius: 7px;")
                 panel_layout.addWidget(page_scroll, 1)
         except Exception as exc:
@@ -784,6 +810,7 @@ class ResumeRefreshApp(QMainWindow):
         self.add_heading(
             "Resume comparison",
             "Your original and updated PDF files are displayed as provided. Review both versions and the change summary below.",
+            light_background=True,
         )
 
         previews_row = QHBoxLayout()
@@ -833,6 +860,9 @@ class ResumeRefreshApp(QMainWindow):
 
         actions.addWidget(self.make_button("Save updated PDF copy", save_updated_copy, True))
         actions.addWidget(self.make_button("Try again", self.show_job_form, False))
+        # Starts the same next-application flow as Try again, retaining the
+        # previous job description and resume text for editing.
+        actions.addWidget(self.make_button("Great, next application", self.show_job_form, False))
         actions.addStretch(1)
         self.page_layout.addLayout(actions)
 
